@@ -1,7 +1,7 @@
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import Task, User
+from app.models import Task, User, Category
 
 
 async def create_user(db: AsyncSession, name: str, email: str, phone_number: str | None = None) -> User:
@@ -46,12 +46,14 @@ async def create_task(
     db: AsyncSession,
     title: str,
     description: str | None,
-    user_id: int
+    user_id: int,
+    category_id: int,
 ) -> Task:
     task = Task(
         title=title,
         description=description,
-        user_id=user_id
+        user_id=user_id,
+        category_id=category_id,
     )
 
     db.add(task)
@@ -84,7 +86,7 @@ async def update_task_status(
     task_id: int,
     is_completed: bool
 ) -> Task | None:
-    task = db.get(Task, task_id)
+    task = await db.get(Task, task_id)
 
     if task is None:
         return None
@@ -107,3 +109,46 @@ async def delete_task(db: AsyncSession, task_id: int) -> bool:
     await db.commit()
 
     return True
+
+async def create_category(
+    db: AsyncSession,
+    name: str,
+) ->Category:
+    category = Category(name=name)
+    
+    db.add(category)
+    await db.commit()
+    await db.refresh(category)
+    
+    return category
+
+async def get_category(db: AsyncSession, category_id: int) -> Category | None:
+    return await db.get(Category, category_id)
+
+async def get_category_by_name(db: AsyncSession, name: str) -> Category | None:
+    statement = select(Category).where(Category.name == name)
+
+    result = await db.execute(statement)
+
+    return result.scalar_one_or_none()
+
+
+async def get_categories(db: AsyncSession) -> list[Category]:
+    statement = select(Category)
+
+    result = await db.execute(statement)
+
+    return list(result.scalars().all())
+
+
+async def delete_category(db: AsyncSession, category_id: int) -> bool:
+    category = await db.get(Category, category_id)
+
+    if category is None:
+        return False
+
+    await db.delete(category)
+    await db.commit()
+    
+    return True
+    

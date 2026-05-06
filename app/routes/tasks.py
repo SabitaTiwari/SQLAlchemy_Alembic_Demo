@@ -27,12 +27,21 @@ async def create_task(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="User not found"
         )
+            
+    category = await crud.get_category(db, category_id=task_data.category_id)
+
+    if category is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Category not found",
+        )
 
     return await crud.create_task(
         db=db,
         title=task_data.title,
         description=task_data.description,
-        user_id=task_data.user_id
+        user_id=task_data.user_id,
+        category_id=task_data.category_id,
     )
 
 

@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 
-from app.routes import users, tasks
+from app.routes import users, tasks, categories
 
 
 app = FastAPI(
@@ -19,3 +19,4 @@ def root():
 
 app.include_router(users.router)
 app.include_router(tasks.router)
+app.include_router(categories.router)
